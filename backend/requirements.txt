@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+motor
+python-dotenv
+groq
+google-generativeai
+pydantic
+passlib[bcrypt]
+bcrypt==4.0.1
+PyJWT
+python-multipart
+certifi
