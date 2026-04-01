@@ -52,6 +52,7 @@ class EnvironmentalData(BaseModel):
     temperature: float
     humidity: float
     location: str
+    language: str = "English"
 
 class GenerateReportRequest(BaseModel):
     env_data: EnvironmentalData
@@ -60,6 +61,7 @@ class GenerateReportRequest(BaseModel):
 class ChatRequest(BaseModel):
     report_id: str
     query: str
+    language: str = "English"
 
 # --- Authentication Endpoints ---
 @app.post("/api/users/register", status_code=status.HTTP_201_CREATED)
@@ -138,7 +140,7 @@ async def chat_with_agent(req: ChatRequest, current_user: str = Depends(get_curr
         # Convert ObjectId strictly to strings prior to passing to LLM to prevent BSON decoding blowups
         report["_id"] = str(report["_id"])
         
-        chat_response = await chat_agent.answer_query(req.query, report)
+        chat_response = await chat_agent.answer_query(req.query, report, req.language)
         return {"status": "success", "data": chat_response}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

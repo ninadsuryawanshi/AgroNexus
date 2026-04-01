@@ -3,6 +3,7 @@ import AuthPage from './pages/AuthPage';
 import InputPage from './pages/InputPage';
 import SelectionPage from './pages/SelectionPage';
 import ReportDashboard from './pages/ReportDashboard';
+import ChatPage from './pages/ChatPage';
 
 function ProtectedRoute({ children }) {
   const isAuthenticated = !!localStorage.getItem('token');
@@ -40,6 +41,12 @@ function App() {
           <Route path="/dashboard" element={
             <ProtectedRoute>
               <ReportDashboard />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/chat" element={
+            <ProtectedRoute>
+              <ChatPage />
             </ProtectedRoute>
           } />
         </Routes>

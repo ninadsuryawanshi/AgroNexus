@@ -29,6 +29,7 @@ export default function AuthPage() {
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
                 });
                 localStorage.setItem('token', response.data.access_token);
+                localStorage.setItem('username', formData.username); // Save username for personalization
                 navigate('/');
             } else {
                 await axios.post(`${API_BASE}/register`, formData);

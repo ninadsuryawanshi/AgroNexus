@@ -4,11 +4,34 @@ import { motion } from 'framer-motion';
 import { Leaf, Award, ArrowRight, Activity, Sprout, Loader2 } from 'lucide-react';
 import axios from 'axios';
 
+const translations = {
+    English: {
+        title: "Analysis Complete",
+        desc: "Based on your soil and climate data, our LLM agents highly recommend these 3 crops.",
+        rank: "Rank", match: "Match", generating: "Generating Pipeline...",
+        run: "Run Full Analysis Pipeline"
+    },
+    Marathi: {
+        title: "विश्लेषण पूर्ण झाले",
+        desc: "तुमच्या माती आणि हवामानाच्या आधारावर, खालील ३ पिकांची शिफारस केली जाते.",
+        rank: "क्रमांक", match: "साम्य", generating: "माहिती तयार करत आहे...",
+        run: "संपूर्ण अहवाल मिळवा"
+    },
+    Hindi: {
+        title: "विश्लेषण पूरा हुआ",
+        desc: "आपकी मिट्टी और जलवायु के आधार पर, यह 3 फसलें सबसे उपयुक्त हैं।",
+        rank: "रैंक", match: "मैच", generating: "रिपोर्ट बन रही है...",
+        run: "पूरी रिपोर्ट प्राप्त करें"
+    }
+};
+
 export default function SelectionPage() {
     const locationState = useLocation();
     const navigate = useNavigate();
     const [selectedCropIndex, setSelectedCropIndex] = useState(null);
     const [loading, setLoading] = useState(false);
+    const language = localStorage.getItem('language') || 'English';
+    const t = translations[language];
 
     // Guard routing if directly accessed without completing Phase 1
     if (!locationState.state || !locationState.state.recommendations) {
@@ -51,10 +74,10 @@ export default function SelectionPage() {
                     <Activity className="text-emerald-400" size={28} />
                 </motion.div>
                 <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-                    Analysis Complete
+                    {t.title}
                 </motion.h1>
                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-slate-400 max-w-xl mx-auto text-lg">
-                    Based on your soil and climate data, our LLM agents highly recommend these 3 crops. Select one to generate a deep-dive cultivation guide.
+                    {t.desc}
                 </motion.p>
             </div>
 
@@ -84,7 +107,7 @@ export default function SelectionPage() {
                                 <div className="p-8">
                                     {/* Rank Badge */}
                                     <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6 shadow-lg bg-gradient-to-r ${rankColors[index] || rankColors[0]}`}>
-                                        <Award size={14} /> Rank {crop.rank || index + 1}
+                                        <Award size={14} /> {t.rank} {crop.rank || index + 1}
                                     </div>
 
                                     <h3 className="text-2xl font-bold text-slate-800 mb-2">{crop.variety_name}</h3>
@@ -98,11 +121,15 @@ export default function SelectionPage() {
                                                 className="h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full"
                                             />
                                         </div>
-                                        <span className="text-sm font-bold text-slate-700">{crop.confidence_score}% Match</span>
+                                        <span className="text-sm font-bold text-slate-700">{crop.confidence_score}% {t.match}</span>
                                     </div>
 
-                                    <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 h-32 overflow-y-auto custom-scrollbar">
-                                        <p className="text-sm text-slate-600 leading-relaxed italic">"{crop.reasoning}"</p>
+                                    <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100 mb-4 h-auto min-h-[140px]">
+                                        <div className="text-sm text-slate-700 leading-relaxed space-y-3">
+                                            {crop.reasoning?.split('\n').filter(p => p.trim()).map((paragraph, pIdx) => (
+                                                <p key={pIdx} className="font-medium">{paragraph}</p>
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             </motion.div>
@@ -123,9 +150,9 @@ export default function SelectionPage() {
                             className="bg-green-600 hover:bg-green-700 text-white py-4 px-10 rounded-full font-bold text-lg shadow-2xl shadow-green-600/40 flex items-center gap-3 transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
                         >
                             {loading ? (
-                                <><Loader2 className="animate-spin" size={24} /> Generating Pipeline...</>
+                                <><Loader2 className="animate-spin" size={24} /> {t.generating}</>
                             ) : (
-                                <>Run Full Analysis Pipeline <ArrowRight size={22} /></>
+                                <>{t.run} <ArrowRight size={22} /></>
                             )}
                         </button>
                     </div>

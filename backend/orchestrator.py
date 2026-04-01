@@ -8,7 +8,8 @@ async def run_crop_recommendation(env_data: dict) -> dict:
     Runs only Agent 1 and returns the top 3 crops for the user to choose from.
     """
     print("Running Crop Recommendation Agent...")
-    crop_result = await crop_agent.analyze(env_data)
+    language = env_data.get('language', 'English')
+    crop_result = await crop_agent.analyze(env_data, language)
     return crop_result
 
 
@@ -18,11 +19,12 @@ async def run_report_generation(env_data: dict, selected_crop: dict) -> dict:
     Runs the market analysis and cultivation plans strictly for the chosen crop.
     """
     
+    language = env_data.get('language', 'English')
     print("Running Market Analysis Agent for selected crop...")
-    market_result = await market_agent.analyze(selected_crop)
+    market_result = await market_agent.analyze(selected_crop, language)
     
     print("Running Cultivation Agent for selected crop...")
-    cultivation_result = await cultivation_agent.analyze(selected_crop, env_data)
+    cultivation_result = await cultivation_agent.analyze(selected_crop, env_data, language)
     
     # ---------------------------------------------------------
     # Pipeline Completion: Aggregate Agent Outputs
